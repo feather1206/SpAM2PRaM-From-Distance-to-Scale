@@ -124,7 +124,7 @@ python main_prediction.py
 python main_mds_analysis.py
 ```
 
-## Sensitivity analyses (Supplementary Tables S3–S5)
+## Sensitivity analyses
 
 Run the stimulus-based and participant-based sensitivity analyses from the repository root.
 
