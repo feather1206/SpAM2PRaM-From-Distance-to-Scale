@@ -134,13 +134,15 @@ def fit_randomforest(
     X_train,
     y_train,
     random_state=0,
+    *,
+    n_estimators=200,
 ):
     """
     Random Forest regression.
     """
 
     model = RandomForestRegressor(
-        n_estimators=200,
+        n_estimators=n_estimators,
         random_state=random_state,
     )
 
@@ -160,15 +162,19 @@ def fit_xgboost(
     X_train,
     y_train,
     random_state=0,
+    *,
+    n_estimators=200,
+    learning_rate=0.05,
+    max_depth=3,
 ):
     """
     XGBoost regression.
     """
 
     model = XGBRegressor(
-        n_estimators=200,
-        learning_rate=0.05,
-        max_depth=3,
+        n_estimators=n_estimators,
+        learning_rate=learning_rate,
+        max_depth=max_depth,
         random_state=random_state,
     )
 
@@ -209,14 +215,14 @@ def fit_knn(
 # One Subject-Split Trial
 # =========================================================
 
-def run_one_trial(
+def prepare_trial(
     spam_data,
     pram,
     train_subject_num=6,
     random_state=None,
 ):
     """
-    Run one subject-based train/test trial.
+    Prepare one participant-based train/test split without fitting a model.
 
     ---------------------------------------------------------
     TRAIN
@@ -630,7 +636,30 @@ def run_one_trial(
         "Resp_mean"
     ]
 
+    return {
+        "train_subjects": train_subjects,
+        "test_subjects": test_subjects,
+        "train_df": train_df,
+        "train_spam_mean": train_spam_mean,
+        "test_df": test_df,
+        "test_spam_mean": test_spam_mean,
+        "test_pram_mean": test_pram_mean,
+        "X_train": X_train,
+        "y_train": y_train,
+        "X_test": X_test,
+        "y_true": y_true,
+        "categories": categories,
+    }
 
+
+def run_one_trial(spam_data, pram, train_subject_num=6, random_state=None):
+    """Fit the seven main-analysis models on one participant-based split."""
+    trial = prepare_trial(spam_data, pram, train_subject_num, random_state)
+    if trial is None:
+        return None
+
+    X_train = trial["X_train"]
+    y_train = trial["y_train"]
     # =====================================================
     # Fit All Models
     # =====================================================
@@ -723,68 +752,5 @@ def run_one_trial(
     # Return
     # =====================================================
 
-    return {
-
-        # -------------------------------------------------
-        # Subject split
-        # -------------------------------------------------
-
-        "train_subjects":
-            train_subjects,
-
-        "test_subjects":
-            test_subjects,
-
-        # -------------------------------------------------
-        # Training data
-        # -------------------------------------------------
-
-        "train_df":
-            train_df,
-
-        "train_spam_mean":
-            train_spam_mean,
-
-        # -------------------------------------------------
-        # Test data
-        # -------------------------------------------------
-
-        "test_df":
-            test_df,
-
-        "test_spam_mean":
-            test_spam_mean,
-
-        "test_pram_mean":
-            test_pram_mean,
-
-        # -------------------------------------------------
-        # Variables
-        # -------------------------------------------------
-
-        "X_train":
-            X_train,
-
-        "y_train":
-            y_train,
-
-        "X_test":
-            X_test,
-
-        "y_true":
-            y_true,
-
-        # -------------------------------------------------
-        # Categories
-        # -------------------------------------------------
-
-        "categories":
-            categories,
-
-        # -------------------------------------------------
-        # Models
-        # -------------------------------------------------
-
-        "models":
-            models,
-    }
+    trial["models"] = models
+    return trial

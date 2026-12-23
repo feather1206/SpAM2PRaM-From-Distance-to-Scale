@@ -37,7 +37,7 @@ from data import (
 # Load Dataset
 # =========================================================
 
-def load_dataset():
+def load_dataset(pram_dir=PRAM_DIR, spam_dir=SPAM_DIR):
     """
     Load PRaM and SpAM datasets.
 
@@ -90,7 +90,7 @@ def load_dataset():
     )
 
     pram = read_pram_folder(
-        PRAM_DIR
+        pram_dir
     )
 
 
@@ -103,7 +103,7 @@ def load_dataset():
     )
 
     spam = read_spam_folder(
-        SPAM_DIR
+        spam_dir
     )
 
 
