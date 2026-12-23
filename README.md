@@ -124,6 +124,25 @@ python main_prediction.py
 python main_mds_analysis.py
 ```
 
+## Sensitivity analyses (Supplementary Tables S3–S5)
+
+Run the stimulus-based and participant-based sensitivity analyses from the repository root.
+
+```bash
+python stimulus_based_prediction/run_sensitivity_analysis.py
+python subject_based_prediction/run_sensitivity_analysis.py
+```
+
+From inside either analysis folder, run `python run_sensitivity_analysis.py`. Each folder contains its own runner and `offline_xgboost.py`.
+
+| Supplementary table | Model | Settings evaluated | Splits per training size |
+| --- | --- | --- | --- |
+| S3 | Random forest | 100, 200, 300, and 500 trees | 500 |
+| S4 | Lasso | α = 0.001, 0.005, 0.01, 0.02, and 0.1 | 500 |
+| S5 | XGBoost | 11 configurations varying the number of boosting rounds, learning rate, and maximum tree depth | 50 |
+
+The XGBoost analysis evaluates ordered logistic regression on the same 50 splits for comparison. Each workflow saves split-level and summary CSV files in its own `results/` directory.
+
 # Data Preparation
 
 ## PRaM data
