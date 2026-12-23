@@ -79,10 +79,12 @@ def fit_randomforest(
     X_train,
     y_train,
     random_state=0,
+    *,
+    n_estimators=200,
 ):
 
     model = RandomForestRegressor(
-        n_estimators=200,
+        n_estimators=n_estimators,
         random_state=random_state,
     )
 
@@ -94,12 +96,16 @@ def fit_xgboost(
     X_train,
     y_train,
     random_state=0,
+    *,
+    n_estimators=200,
+    learning_rate=0.05,
+    max_depth=3,
 ):
 
     model = XGBRegressor(
-        n_estimators=200,
-        learning_rate=0.05,
-        max_depth=3,
+        n_estimators=n_estimators,
+        learning_rate=learning_rate,
+        max_depth=max_depth,
         random_state=random_state,
     )
 
@@ -126,14 +132,14 @@ def fit_knn(
 # One Monte Carlo Trial
 # =========================================================
 
-def run_one_trial(
+def prepare_trial(
     spam_pairs,
     pram,
     train_item_num=6,
     random_state=None,
 ):
     """
-    Run one Monte Carlo trial.
+    Prepare one stimulus-based Monte Carlo split without fitting a model.
 
     Parameters
     ----------
@@ -236,6 +242,27 @@ def run_one_trial(
     if len(categories) < 2:
         return None
 
+    return {
+        "train_items": train_items,
+        "train_df": train_df,
+        "test_df": test_df,
+        "X_train": X_train,
+        "y_train": y_train,
+        "X_test": X_test,
+        "y_true": y_true,
+        "categories": categories,
+    }
+
+
+def run_one_trial(spam_pairs, pram, train_item_num=6, random_state=None):
+    """Fit the seven main-analysis models on one stimulus-based split."""
+    trial = prepare_trial(spam_pairs, pram, train_item_num, random_state)
+    if trial is None:
+        return None
+
+    X_train = trial.pop("X_train")
+    y_train = trial.pop("y_train")
+
     # -----------------------------------------------------
     # Fit Models
     # -----------------------------------------------------
@@ -293,12 +320,5 @@ def run_one_trial(
     # Return
     # -----------------------------------------------------
 
-    return {
-        "train_items": train_items,
-        "train_df": train_df,
-        "test_df": test_df,
-        "X_test": X_test,
-        "y_true": y_true,
-        "categories": categories,
-        "models": models,
-    }
+    trial["models"] = models
+    return trial

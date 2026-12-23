@@ -15,7 +15,7 @@ from preprocessing import (
 )
 
 
-def load_dataset():
+def load_dataset(pram_dir=PRAM_DIR, spam_dir=SPAM_DIR):
     """
     Load and preprocess datasets.
 
@@ -26,9 +26,9 @@ def load_dataset():
     spam_pairs : DataFrame
     """
 
-    pram = read_pram_folder(PRAM_DIR)
+    pram = read_pram_folder(pram_dir)
 
-    spam_matrices = read_spam_folder(SPAM_DIR)
+    spam_matrices = read_spam_folder(spam_dir)
 
     avg_matrix = average_spam(spam_matrices)
 
